@@ -1,0 +1,1 @@
+# id|customerId|tableId|type|status|itemIds|total|createdAt|courier|address

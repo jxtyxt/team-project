@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.10)
+project(cafe_app CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(cafe_app src/main.cpp src/Menu.cpp src/Tables.cpp src/Customers.cpp src/Orders.cpp src/Delivery.cpp)
