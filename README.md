@@ -6,3 +6,4 @@
 - src/Orders.*    — заказы
 - src/Delivery.*  — доставка
 - src/main.cpp    — диспетчер
+- src/receipts.txt - чек
