@@ -1,1 +1,1 @@
-# id|customerId|tableId|type|status|itemIds|total|createdAt|courier|address
+id|customerId|tableLabel|type|status|itemIds|total|createdAt|courier|address

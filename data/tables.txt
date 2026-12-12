@@ -1,1 +1,25 @@
-# id|number|seats|status
+1|1A|4|free
+2|1B|2|free
+3|1D|4|free
+4|1E|6|free
+5|1G|2|free
+6|2A|4|free
+7|2B|4|busy
+8|2D|2|free
+9|2G|4|free
+10|3C|6|free
+11|3D|2|free
+12|4A|4|free
+13|4B|4|free
+14|4C|2|free
+15|4E|4|free
+16|4F|2|free
+17|4G|4|free
+18|5A|6|free
+19|5E|4|free
+20|6B|4|free
+21|6C|2|free
+22|6F|4|free
+23|7A|4|free
+24|7D|6|free
+25|7G|2|free
