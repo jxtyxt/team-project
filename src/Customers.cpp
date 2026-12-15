@@ -7,28 +7,36 @@ using namespace std;
 
 namespace customers 
 {
+    //выделение памяти под общий вектор клиентов
     vector <Customer> items;
 
-
+    // функция загрузки баз клиентов
     void load(const string& path)
     {
-        items.clear(); //очистка старого списка в памяти(избегаем дублежа)
+        items.clear(); // очистка старого списка в памяти(избегаем дублежа)
         ifstream Fin;
         Fin.open(path);
 
-        if (!Fin) return;
+        if (!Fin) 
+        {
+            return; // если файл отсутстствует выходим без ошибки
+        }
 
         string stroka;
-        getline(Fin, stroka);
+        getline(Fin, stroka); // пропукаем первую строку (id|name|phone|address) 
 
         while (getline(Fin, stroka))
         {
-            if (stroka.empty()) continue;
+            if (stroka.empty())
+            {
+                continue; // пропускаем пустые строки в файле
+            }
 
             stringstream potok(stroka);
             Customer client;
                 char cherta;
 
+                // считаем числовой id, в char забираем разделитель '|', и читаем все до этого разделителя
                 potok >> client.id >> cherta;
                 getline(potok, client.name, '|');
                 getline(potok, client.phone, '|');
@@ -40,14 +48,18 @@ namespace customers
         }
     }
 
+    // функция сохранения актуального списка клиентов в файл
     void save(const string& path)
     {
         ofstream Fout;
         Fout.open(path)
 
-        if (!Fout) return;
+        if (!Fout) 
+        {
+            return;
+        }
 
-        Fout << "id|name|phone|address\n";
+        Fout << "id|name|phone|address\n"; // возращение шапки таблицы
 
         for (int i = 0; i < items.size(); i++)
         {
@@ -56,6 +68,7 @@ namespace customers
         Fout.close();
     }
 
+     // функция поиска id клиента по ФИО
     int findIdByName(const string& name)
     {
         for (int i = 0; i < items.size(); i++)
@@ -67,6 +80,8 @@ namespace customers
         }
         return -1; //если цикл прошел и никого не нашел, возвращаем -1 (клиент не найден)
     }
+
+    // функция консольного меню для 
     void run()
     {
         while(true)
@@ -80,11 +95,11 @@ namespace customers
 
             int vibor;
             cin >> vibor;
-            cin.ignore();
+            cin.ignore(); // убираем символы enter, чтобы следующие getline не работал в пустую
 
             if vibor == 0
             {
-                break
+                break;
             }
 
              else if (vibor == 1)
@@ -103,6 +118,7 @@ namespace customers
                  }
              }
 
+            // автоматически генерируем след. id
              else if (vibor == 2)
              {
                 Customer newclient;
@@ -130,14 +146,14 @@ namespace customers
                 string poisk;
                 getline(cin, poisk);
 
-                bool nayden = false;
+                bool nayden = false; // если нашелся хотя бы один клиент
 
                 for (int i = 0; i < items.size(); i++)
                 {
-                int pos = items[i].name.find(poisk);
+                int pos = items[i].name.find(poisk); // метод find возвращает индекс подстроки (>=0) 
                     if (pos >= 0)
                     {
-                    cout << "Найден -> ID: " << items[i].id << " | ФИО: " << items[i].name << " | Телефон:: " << items[i].phone << " | Адрес: " << items[i].address << "\n";
+                    cout << "Найден -> ID: " << items[i].id << " | ФИО: " << items[i].name << " | Телефон: " << items[i].phone << " | Адрес: " << items[i].address << "\n";
                     nayden = true;
                     }
                 }
