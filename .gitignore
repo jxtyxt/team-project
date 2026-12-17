@@ -1,13 +1,5 @@
 build/
-cmake-build-*/
-CMakeFiles/
-CMakeCache.txt
-*.o
-*.obj
 .vscode/
-.idea/
-*.swp
-.DS_Store
-Thumbs.db
-cafe_app
-cafe_app.exe
+.vs/
+*.exe
+*.o

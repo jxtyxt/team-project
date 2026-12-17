@@ -1,10 +1,10 @@
-1|1A|4|free
+id|label|seats|status
 2|1B|2|free
 3|1D|4|free
 4|1E|6|free
 5|1G|2|free
 6|2A|4|free
-7|2B|4|busy
+7|2B|4|free
 8|2D|2|free
 9|2G|4|free
 10|3C|6|free

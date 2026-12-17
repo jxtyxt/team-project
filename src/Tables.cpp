@@ -9,17 +9,19 @@ using namespace std;
 
 namespace tables {
     vector<Table> items;
+
     void load(const string& path) {
         items.clear();
         ifstream file(path);
         if (!file.is_open()) {
-            cout << "Не удалось открыть файл: " << path << "\n";
             return;
         }
         string line;
+        if (!getline(file, line)) {
+            return;
+        }
         while (getline(file, line)) {
             if (line.empty()) continue;
-            if (line.back() == '\r') line.pop_back();
             stringstream ss(line);
             string idStr, label, seatsStr, status;
             getline(ss, idStr, '|');
@@ -35,28 +37,33 @@ namespace tables {
                 items.push_back(t);
             }
         }
+        file.close();
     }
+
     void save(const string& path) {
         ofstream file(path);
         if (!file.is_open()) {
-            cout << "Не удалось сохранить файл: " << path << "\n";
             return;
         }
+        file << "id|label|seats|status\n";
         for (int i = 0; i < (int)items.size(); i++) {
             file << items[i].id << "|"
-                << items[i].label << "|"
-                << items[i].seats << "|"
-                << items[i].status << "\n";
+                 << items[i].label << "|"
+                 << items[i].seats << "|"
+                 << items[i].status << "\n";
         }
+        file.close();
     }
+
     bool isTableOccupied(const string& label) {
         for (int i = 0; i < (int)items.size(); i++) {
             if (items[i].label == label) {
                 return items[i].status != "free";
             }
         }
-        return true;
+        return false;
     }
+
     void showHall() {
         cout << "\n================ СХЕМА ЗАЛА ================\n";
         cout << "      A      B      C      D      E      F      G\n";
@@ -74,11 +81,9 @@ namespace tables {
                 }
                 if (foundIndex == -1) {
                     cout << "      |";
-                }
-                else if (items[foundIndex].status == "free") {
+                } else if (items[foundIndex].status == "free") {
                     cout << " " << items[foundIndex].label << ":" << items[foundIndex].seats << " |";
-                }
-                else {
+                } else {
                     cout << " " << items[foundIndex].label << ":X |";
                 }
             }
@@ -86,6 +91,7 @@ namespace tables {
         }
         cout << "Обозначения: 1A:4 - свободно (мест), 2B:X - занято, пусто - проход\n";
     }
+
     void run() {
         string path = "data/tables.txt";
         if (items.empty()) {
@@ -100,17 +106,27 @@ namespace tables {
             cout << "4. Проверить статус столика\n";
             cout << "0. Выход\n";
             cout << "Выбор: ";
-            cin >> choice;
+
+            if (!(cin >> choice)) {
+                cin.clear();
+                string skip;
+                getline(cin, skip);
+                cout << "Некорректный ввод.\n";
+                continue;
+            }
+
             if (choice == 1) {
                 showHall();
-            }
-            else if (choice == 2) {
-                for (int i = 0; i < (int)items.size(); i++) {
-                    cout << items[i].id << ". Столик " << items[i].label
-                        << " (" << items[i].seats << " мест) - " << items[i].status << "\n";
+            } else if (choice == 2) {
+                if (items.empty()) {
+                    cout << "Столиков нет.\n";
+                } else {
+                    for (int i = 0; i < (int)items.size(); i++) {
+                        cout << items[i].id << ". Столик " << items[i].label
+                             << " (" << items[i].seats << " мест) - " << items[i].status << "\n";
+                    }
                 }
-            }
-            else if (choice == 3) {
+            } else if (choice == 3) {
                 string code;
                 cout << "Введите код столика (например, 2B): ";
                 cin >> code;
@@ -119,8 +135,7 @@ namespace tables {
                     if (items[i].label == code) {
                         if (items[i].status == "free") {
                             items[i].status = "busy";
-                        }
-                        else {
+                        } else {
                             items[i].status = "free";
                         }
                         save(path);
@@ -132,18 +147,20 @@ namespace tables {
                 if (!found) {
                     cout << "Столик не найден.\n";
                 }
-            }
-            else if (choice == 4) {
+            } else if (choice == 4) {
                 string code;
                 cout << "Введите код столика: ";
                 cin >> code;
                 if (isTableOccupied(code)) {
-                    cout << "Столик занят (или не существует).\n";
+                    cout << "Столик занят.\n";
+                } else {
+                    cout << "Столик свободен (или не существует).\n";
                 }
-                else {
-                    cout << "Столик свободен.\n";
-                }
+            } else if (choice == 0) {
+                cout << "Выход...\n";
+            } else {
+                cout << "Неверный пункт.\n";
             }
         }
     }
-} 
+}

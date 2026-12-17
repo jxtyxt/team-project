@@ -5,122 +5,113 @@
 
 using namespace std;
 
-namespace customers 
+namespace customers
 {
-    //выделение памяти под общий вектор клиентов
-    vector <Customer> items;
+    vector<Customer> items;
 
-    // функция загрузки баз клиентов
     void load(const string& path)
     {
-        items.clear(); // очистка старого списка в памяти(избегаем дублежа)
+        items.clear();
         ifstream Fin;
         Fin.open(path);
 
-        if (!Fin) 
+        if (!Fin)
         {
-            return; // если файл отсутстствует выходим без ошибки
+            return;
         }
 
         string stroka;
-        getline(Fin, stroka); // пропукаем первую строку (id|name|phone|address) 
+        getline(Fin, stroka);
 
         while (getline(Fin, stroka))
         {
             if (stroka.empty())
             {
-                continue; // пропускаем пустые строки в файле
+                continue;
             }
 
             stringstream potok(stroka);
             Customer client;
-                char cherta;
+            char cherta;
 
-                // считаем числовой id, в char забираем разделитель '|', и читаем все до этого разделителя
-                potok >> client.id >> cherta;
-                getline(potok, client.name, '|');
-                getline(potok, client.phone, '|');
-                getline(potok, client.address, '|');
+            potok >> client.id >> cherta;
+            getline(potok, client.name, '|');
+            getline(potok, client.phone, '|');
+            getline(potok, client.address, '|');
 
-                items.push_back(client);
-            }
-            Fin.close();    
+            items.push_back(client);
         }
+        Fin.close();
     }
 
-    // функция сохранения актуального списка клиентов в файл
     void save(const string& path)
     {
         ofstream Fout;
-        Fout.open(path)
+        Fout.open(path);
 
-        if (!Fout) 
+        if (!Fout)
         {
             return;
         }
 
-        Fout << "id|name|phone|address\n"; // возращение шапки таблицы
+        Fout << "id|name|phone|address\n";
 
         for (int i = 0; i < items.size(); i++)
         {
-            Fout << items[i].id << "|" << items[i].name << "|" << items[i].phone << "|" << items[i].address << "\n" ;
+            Fout << items[i].id << "|" << items[i].name << "|" << items[i].phone << "|" << items[i].address << "\n";
         }
         Fout.close();
     }
 
-     // функция поиска id клиента по ФИО
     int findIdByName(const string& name)
     {
         for (int i = 0; i < items.size(); i++)
         {
-            if(items[i].name == name)
+            if (items[i].name == name)
             {
                 return items[i].id;
             }
         }
-        return -1; //если цикл прошел и никого не нашел, возвращаем -1 (клиент не найден)
+        return -1;
     }
 
-    // функция консольного меню для 
     void run()
     {
-        while(true)
+        while (true)
         {
-            cout <<"\n--- УПРАВЛЕНИЕ КЛИЕНТАМИ ---\n";
-            cout <<"1. Список всех клиентов\n";
-            cout <<"2. Добавить нового клиента\n";
-            cout <<"3. Найти клиента по ФИО\n";
-            cout <<"0. Назад в главное меню\n";
-            cout <<"Выберите действие:";
+            cout << "\n--- УПРАВЛЕНИЕ КЛИЕНТАМИ ---\n";
+            cout << "1. Список всех клиентов\n";
+            cout << "2. Добавить нового клиента\n";
+            cout << "3. Найти клиента по ФИО\n";
+            cout << "0. Назад в главное меню\n";
+            cout << "Выберите действие: ";
 
             int vibor;
             cin >> vibor;
-            cin.ignore(); // убираем символы enter, чтобы следующие getline не работал в пустую
+            cin.ignore();
 
-            if vibor == 0
+            if (vibor == 0)
             {
                 break;
             }
-
-             else if (vibor == 1)
-             {
+            else if (vibor == 1)
+            {
                 if (items.empty())
                 {
-                    cout << "Список клиентов пуст.\n"
+                    cout << "Список клиентов пуст.\n";
                 }
-             }
-             
-             else 
-             {
-                 for (int i = 0; i < items.size(); i++)
-                 {
-                    cout << "ID: " << items[i].id << "|ФИО:" << items[i].name << "|Телефон:" << items[i].phone << "|Адрес:" << items[i].address << "\n" ;
-                 }
-             }
-
-            // автоматически генерируем след. id
-             else if (vibor == 2)
-             {
+                else
+                {
+                    for (int i = 0; i < items.size(); i++)
+                    {
+                        cout << "ID: " << items[i].id << " | ФИО: " << items[i].name
+                             << " | Телефон: " << items[i].phone
+                             << " | Адрес: " << items[i].address << "\n";
+                    }
+                }
+            }
+            else if (vibor == 2)
+            {
                 Customer newclient;
                 if (items.empty())
                 {
@@ -130,6 +121,7 @@ namespace customers
                 {
                     newclient.id = items[items.size() - 1].id + 1;
                 }
+
                 cout << "Введите Имя и Фамилию: ";
                 getline(cin, newclient.name);
                 cout << "Введите телефон: ";
@@ -139,35 +131,37 @@ namespace customers
 
                 items.push_back(newclient);
                 cout << "Клиент успешно добавлен!\n";
-             }
-             else if (vibor == 3)
-             {
+            }
+            else if (vibor == 3)
+            {
                 cout << "Введите ФИО (или часть имени) для поиска: ";
                 string poisk;
                 getline(cin, poisk);
 
-                bool nayden = false; // если нашелся хотя бы один клиент
+                bool nayden = false;
 
                 for (int i = 0; i < items.size(); i++)
                 {
-                int pos = items[i].name.find(poisk); // метод find возвращает индекс подстроки (>=0) 
-                    if (pos >= 0)
+                    size_t pos = items[i].name.find(poisk);
+                    if (pos != string::npos)
                     {
-                    cout << "Найден -> ID: " << items[i].id << " | ФИО: " << items[i].name << " | Телефон: " << items[i].phone << " | Адрес: " << items[i].address << "\n";
-                    nayden = true;
+                        cout << "Найден -> ID: " << items[i].id
+                             << " | ФИО: " << items[i].name
+                             << " | Телефон: " << items[i].phone
+                             << " | Адрес: " << items[i].address << "\n";
+                        nayden = true;
                     }
                 }
 
-                if(!nayden)
+                if (!nayden)
                 {
                     cout << "Клиент не найден.\n";
                 }
-
-                else
-                {
-                    cout << "Неверный пункт меню.\n";
-                }
-             }
+            }
+            else
+            {
+                cout << "Неверный пункт меню.\n";
+            }
         }
     }
 }
